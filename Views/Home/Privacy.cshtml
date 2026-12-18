@@ -1,3 +1,8 @@
-@{ ViewData["Title"] = "Prototype privacy notice"; }
-<section class="page-heading"><p class="eyebrow">Course prototype</p><h1>Use fictional information.</h1></section>
-<section class="panel prose"><p>This Part II project is a local classroom prototype. The request form checks input but does not store or send service requests. The dashboard contains fictional sample records.</p><p>Please use made-up names, contact information, and property addresses while testing. No customer account or staff login is available at this stage.</p><p>The application uses temporary cookies for form protection and a generic validation message. Future versions will need database security, role-based access, and an appropriate business privacy policy before handling real customer data.</p></section>
+@{ ViewData["Title"] = "Privacy notice"; }
+<section class="page-heading"><h1>Use fictional information.</h1></section>
+<section class="panel prose">
+    <p>This course demonstration stores requests, accounts and job information in SQLite. Use fictional contact details and a unique test password. Local demo accounts are shared.</p>
+    <p>Customers see their own signed-in requests. Administrators can review all requests. Employees can open assigned jobs. Guest requests are kept separately.</p>
+    <p>Staff job pages use Open-Meteo for city forecasts. The app sends a US ZIP code for location lookup and coordinates for weather data. It keeps the result in memory for up to 15 minutes.</p>
+    <p>Cookies support sign-in and form protection. This class project does not send email or take payments.</p>
+</section>
