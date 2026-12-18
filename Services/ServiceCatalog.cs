@@ -1,7 +1,7 @@
 using PavingServiceManagement.Models;
 namespace PavingServiceManagement.Services;
 
-// Read-only sample catalog. Replace with a database-backed service in a later section.
+// The form options and the server's list of allowed services share one source.
 public static class ServiceCatalog
 {
     public static IReadOnlyList<ServiceOption> All { get; } = Array.AsReadOnly(new[]
