@@ -1,0 +1,76 @@
+@model JobDetails
+@{
+    var job = Model.Job;
+    ViewData["Title"] = $"Job #{job.Id}";
+}
+<section class="page-heading">
+    <p class="eyebrow">@job.Request.ServiceType &nbsp; / &nbsp; Request #@job.ServiceRequestId</p>
+    <h1>Job #@job.Id <span class="tag">@job.Status</span></h1>
+</section>
+<div class="job-layout">
+    <section class="panel">
+        <h2>@job.Request.FullName</h2>
+        <dl class="access-list">
+            <div><dt>Site</dt><dd>@job.Request.PropertyAddress<br />@job.Request.Phone</dd></div>
+            <div><dt>Project details</dt><dd>@(job.Request.Description ?? "No details provided.")</dd></div>
+            <div><dt>Scheduled</dt><dd>@job.ScheduledDate.ToString("MMM d, yyyy")</dd></div>
+            <div><dt>Estimate</dt><dd>$@job.EstimatedCost.ToString("N2")</dd></div>
+            <div><dt>Assigned employee</dt><dd>@job.Employee.Email</dd></div>
+            <div><dt>Internal notes</dt><dd class="notes">@(job.Notes ?? "No notes yet.")</dd></div>
+        </dl>
+        <p class="small muted">Updated @job.UpdatedAt.ToString("MMM d, yyyy HH:mm") UTC by @job.UpdatedBy</p>
+        <div class="actions">
+            <a class="button" asp-action="Edit" asp-route-id="@job.Id">Update progress</a>
+            @if (User.IsInRole("Administrator") && job.Status != "Completed")
+            {
+                <a asp-action="Schedule" asp-route-id="@job.Id">Edit schedule</a>
+            }
+        </div>
+    </section>
+    <section class="panel weather" id="weather">
+        <p class="eyebrow">Site planning</p>
+        <h2>Job weather</h2>
+        <form class="zip-form" method="get" asp-action="Details" asp-route-id="@job.Id" asp-fragment="weather">
+            <div class="field"><label for="zip">Forecast ZIP code</label>
+                <input id="zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" value="@Model.Zip" required />
+            </div>
+            <button class="button dark" type="submit">Check weather</button>
+        </form>
+        @* Highlight only a day that actually matches the scheduled date. *@
+        @if (Model.Forecast is { } forecast)
+        {
+            var scheduled = DateOnly.FromDateTime(job.ScheduledDate);
+            <h3>@forecast.Location</h3>
+            @if (!forecast.Days.Any(day => day.Date == scheduled))
+            {
+                <p class="notice">The job date is outside the available forecast. These are the upcoming days.</p>
+            }
+            <table class="forecast">
+                <caption class="sr-only">Daily weather at the selected location</caption>
+                <thead><tr><th>Day</th><th>Low</th><th>High</th><th>Precip.</th></tr></thead>
+                <tbody>
+                @foreach (var day in forecast.Days)
+                {
+                    <tr class="@(day.Date == scheduled ? "scheduled" : "")">
+                        <th scope="row">@day.Date.ToString("ddd, MMM d")
+                            @if (day.Date == scheduled) { <small>Job date</small> }
+                        </th>
+                        <td>@day.Low.ToString("0")°F</td>
+                        <td>@day.High.ToString("0")°F</td>
+                        <td>@(day.Precipitation.HasValue ? $"{day.Precipitation}%" : "N/A")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <p class="small">Precip. shows the highest chance of precipitation for each day.</p>
+            <p class="small muted">Retrieved @forecast.RetrievedUtc.ToString("MMM d, HH:mm") UTC</p>
+        }
+        else
+        {
+            <p class="notice" role="status">@Model.WeatherMessage</p>
+        }
+        <p class="small">Weather data by <a href="https://open-meteo.com/">Open-Meteo</a> under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Locations by GeoNames.</p>
+    </section>
+</div>
+<p class="actions"><a asp-action="Index">Back to jobs</a></p>

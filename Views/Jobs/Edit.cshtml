@@ -1,0 +1,24 @@
+@model JobProgressInput
+@{ ViewData["Title"] = "Update job"; }
+<section class="page-heading"><h1>Update job #@ViewBag.JobId</h1></section>
+@* Staff can change progress here. Assignment, date and estimate use the administrator form. *@
+<form asp-action="Edit" asp-route-id="@ViewBag.JobId" method="post" class="panel prose">
+    <div asp-validation-summary="All" role="alert"></div>
+    <div class="form-grid">
+        <div class="field">
+            <label asp-for="Status"></label>
+            <select asp-for="Status">
+                <option>Scheduled</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+            </select>
+        </div>
+        <div class="field full-width">
+            <label asp-for="Notes"></label>
+            <textarea asp-for="Notes" rows="5"></textarea>
+            <p class="small">Internal notes are only visible to staff.</p>
+        </div>
+    </div>
+    <button class="button" type="submit">Save progress</button>
+    <a asp-action="Details" asp-route-id="@ViewBag.JobId">Cancel</a>
+</form>

@@ -1,0 +1,31 @@
+@model JobInput
+@{
+    var changing = (string?)ViewContext.RouteData.Values["action"] == "Schedule";
+    ViewData["Title"] = changing ? "Edit schedule" : "Schedule job";
+}
+<section class="page-heading">
+    <p class="eyebrow">Request #@ViewBag.RequestId</p>
+    <h1>@ViewData["Title"]</h1>
+</section>
+@* The same fields support initial scheduling and later changes. *@
+<form method="post" class="panel prose" asp-antiforgery="true">
+    <div asp-validation-summary="All" role="alert"></div>
+    <div class="form-grid">
+        <div class="field full-width">
+            <label asp-for="EmployeeId"></label>
+            <select asp-for="EmployeeId" asp-items="ViewBag.Employees">
+                <option value="">Select an employee</option>
+            </select>
+        </div>
+        <div class="field">
+            <label asp-for="ScheduledDate"></label>
+            <input asp-for="ScheduledDate" />
+        </div>
+        <div class="field">
+            <label asp-for="EstimatedCost"></label>
+            <input asp-for="EstimatedCost" type="number" min="0" max="1000000" step="0.01" required />
+        </div>
+    </div>
+    <button class="button" type="submit">@(changing ? "Save schedule" : "Save job")</button>
+    <a asp-controller="Requests" asp-action="Details" asp-route-id="@ViewBag.RequestId">Back to request</a>
+</form>
