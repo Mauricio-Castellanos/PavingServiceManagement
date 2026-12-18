@@ -2,26 +2,72 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Paving Service Request and Job Management System - a dynamic web development course project." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] | Paving Service Management</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="course-banner">Dynamic Web Development <span>/</span> Part II: Project Shell</div>
-    <header class="site-header"><nav class="nav-wrap" aria-label="Main navigation">
-        <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true">P</span><span>Paving Service<br /><small>Request &amp; Job Management</small></span></a>
-        <div class="nav-links">
-            <a asp-controller="Home" asp-action="Index">Home</a>
-            <a asp-controller="Home" asp-action="Services">Services</a>
-            <a asp-controller="Dashboard" asp-action="Index">Dashboard preview</a>
-            <a asp-controller="Home" asp-action="ProjectPlan">Project plan</a>
-            <a class="button button-small" asp-controller="Requests" asp-action="Create">Request form</a>
+    <div class="course-banner">Course demonstration <span>/</span> Please use fictional information</div>
+    <header class="site-header">
+        <nav class="nav-wrap" aria-label="Main navigation">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="33" height="32" viewBox="0 0 36 36" fill="none">
+                        <path d="M4 33 13 3h10l9 30Z" fill="currentColor"/>
+                        <path d="M18 4v4m0 4v7m0 5v8" stroke="#efbf45" stroke-width="2.5"/>
+                    </svg>
+                </span>
+                <span>Paving Service<br /><small>Request &amp; Job Management</small></span>
+            </a>
+            @* Only show links relevant to the signed-in role. Controllers enforce access. *@
+            <div class="nav-links">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Home" asp-action="Services">Services</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <a asp-controller="Jobs" asp-action="Index">Jobs</a>
+                    }
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="link-button" type="submit">Sign out</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Sign in</a>
+                }
+                @if (!User.IsInRole("Employee"))
+                {
+                    <a class="button button-small" asp-controller="Requests" asp-action="Create">Request a service</a>
+                }
+            </div>
+        </nav>
+    </header>
+    <main id="main" class="container">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            var role = User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("Employee") ? "Employee" : "Customer";
+            <p class="identity"><strong>@role</strong> &nbsp; @User.Identity.Name</p>
+        }
+        @if (TempData["Message"] is string message)
+        {
+            <div class="success-message" role="status">@message</div>
+        }
+        @if (TempData["Warning"] is string warning)
+        {
+            <div class="notice" role="alert">@warning</div>
+        }
+        @* The selected Razor view goes here. The header and footer stay shared. *@
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Paving Service Request and Job Management System</span>
+            <a asp-controller="Home" asp-action="Privacy">Privacy notice</a>
         </div>
-    </nav></header>
-    <main id="main" class="container">@RenderBody()</main>
-    <footer class="site-footer"><div class="container footer-inner"><span>Paving Service Request and Job Management System</span><a asp-controller="Home" asp-action="Privacy">Prototype privacy notice</a></div></footer>
-    @await RenderSectionAsync("Scripts", required: false)
+    </footer>
 </body>
 </html>
