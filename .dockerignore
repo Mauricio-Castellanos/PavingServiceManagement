@@ -1,0 +1,10 @@
+*
+!PavingServiceManagement.csproj
+!Program.cs
+!appsettings.json
+!Controllers/
+!Data/
+!Models/
+!Services/
+!Views/
+!wwwroot/

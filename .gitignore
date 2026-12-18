@@ -16,3 +16,9 @@ appsettings.Local.json
 *.ldf
 *.log
 *.zip
+
+App_Data/
+*.publishsettings
+*.pubxml
+*.pfx
+*.pem
