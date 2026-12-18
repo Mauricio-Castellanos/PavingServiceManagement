@@ -1,0 +1,52 @@
+@model List<ServiceRequest>
+@{ ViewData["Title"] = User.IsInRole("Administrator") ? "Service requests" : "My requests"; }
+<section class="page-heading section-heading">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a class="button dark" asp-action="Create">New request</a>
+</section>
+<form method="get" class="panel filters">
+    <div class="field">
+        <label for="search">Customer or service</label>
+        <input id="search" name="search" value="@ViewBag.Search" />
+    </div>
+    <div class="field">
+        <label for="status">Status</label>
+        <select name="status" id="status">
+            <option value="">All statuses</option>
+            @foreach (var status in new[] { "New", "Scheduled", "In Progress", "Completed", "Cancelled" })
+            {
+                <option value="@status" selected="@(ViewBag.Status == status)">@status</option>
+            }
+        </select>
+    </div>
+    <div><button class="button" type="submit">Filter</button> <a asp-action="Index">Clear</a></div>
+</form>
+@if (Model.Count == 0)
+{
+    <p class="notice">No requests found. Create a request or clear the filters.</p>
+}
+else
+{
+    <p class="muted small">@Model.Count @(Model.Count == 1 ? "request" : "requests") shown</p>
+    <div class="panel table-scroll">
+        <table class="records">
+            <thead><tr><th>Request</th><th>Customer</th><th>Service</th><th>Status</th><th>Submitted (UTC)</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td data-label="Request">#@item.Id</td>
+                        <td data-label="Customer">@item.FullName</td>
+                        <td data-label="Service">@item.ServiceType</td>
+                        <td data-label="Status"><span class="status">@item.Status</span></td>
+                        <td data-label="Submitted (UTC)">@item.CreatedAt.ToString("MMM d, yyyy")</td>
+                        <td data-label="Action"><a asp-action="Details" asp-route-id="@item.Id">View</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

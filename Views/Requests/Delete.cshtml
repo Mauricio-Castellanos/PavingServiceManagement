@@ -1,0 +1,15 @@
+@model ServiceRequest
+@{ ViewData["Title"] = "Confirm deletion"; }
+<section class="page-heading">
+    <p class="eyebrow">Administrator</p>
+    <h1>Delete request #@Model.Id?</h1>
+</section>
+<section class="panel prose">
+    <h2>@Model.FullName</h2>
+    <p>@Model.ServiceType at @Model.PropertyAddress</p>
+    <p class="notice">This permanently removes the request. To keep its history, go back and leave the record in place.</p>
+    <form method="post" asp-action="DeleteConfirmed" asp-route-id="@Model.Id">
+        <button type="submit" class="button danger">Delete permanently</button>
+        <a asp-action="Details" asp-route-id="@Model.Id">Keep request</a>
+    </form>
+</section>

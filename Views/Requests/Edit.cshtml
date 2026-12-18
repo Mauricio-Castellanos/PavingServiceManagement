@@ -1,0 +1,15 @@
+@model ServiceRequestInput
+@{
+    ViewData["Title"] = "Edit request";
+    var id = ViewBag.RequestId;
+}
+<section class="page-heading">
+    <p class="eyebrow">Request #@id</p>
+    <h1>Edit request</h1>
+    <p>All fields are required except project details.</p>
+</section>
+<form asp-action="Edit" asp-route-id="@id" method="post" class="panel prose" novalidate>
+    <partial name="_Fields" model="Model" />
+    <button class="button" type="submit">Save changes</button>
+    <a asp-action="Details" asp-route-id="@id">Discard changes</a>
+</form>

@@ -1,0 +1,44 @@
+@model ServiceRequestInput
+@using PavingServiceManagement.Services
+@* Create and Edit use the same fields. The tag helpers connect labels, form
+   values and server validation messages to the properties on the input model. *@
+<div asp-validation-summary="ModelOnly" role="alert"></div>
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" autocomplete="off" aria-describedby="name-error" />
+        <span id="name-error" asp-validation-for="FullName"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="off" aria-describedby="email-error" />
+        <span id="email-error" asp-validation-for="Email"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Phone"></label>
+        <input asp-for="Phone" autocomplete="off" aria-describedby="phone-error" />
+        <span id="phone-error" asp-validation-for="Phone"></span>
+    </div>
+    <div class="field">
+        <label asp-for="ServiceType"></label>
+        <select asp-for="ServiceType" aria-describedby="service-error">
+            <option value="">Select a service</option>
+            @foreach (var service in ServiceCatalog.All)
+            {
+                <option value="@service.Name">@service.Name</option>
+            }
+        </select>
+        <span id="service-error" asp-validation-for="ServiceType"></span>
+    </div>
+    <div class="field full-width">
+        <label asp-for="PropertyAddress"></label>
+        <input asp-for="PropertyAddress" autocomplete="off" aria-describedby="address-hint address-error" />
+        <small id="address-hint">Include the city, state and ZIP code for local weather.</small>
+        <span id="address-error" asp-validation-for="PropertyAddress"></span>
+    </div>
+    <div class="field full-width">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="3" aria-describedby="details-error"></textarea>
+        <span id="details-error" asp-validation-for="Description"></span>
+    </div>
+</div>

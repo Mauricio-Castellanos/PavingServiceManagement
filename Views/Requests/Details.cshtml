@@ -1,0 +1,59 @@
+@model ServiceRequest
+@{ ViewData["Title"] = $"Request #{Model.Id}"; }
+<section class="page-heading">
+    <p class="eyebrow">@Model.ServiceType</p>
+    <h1>Request #@Model.Id <span class="tag">@Model.Status</span></h1>
+</section>
+<div class="two-column">
+    <section class="panel">
+        <h2>@Model.FullName</h2>
+        <dl class="access-list">
+            <div><dt>Property</dt><dd>@Model.PropertyAddress</dd></div>
+            <div><dt>Contact</dt><dd>@Model.Email<br />@Model.Phone</dd></div>
+            <div><dt>Project details</dt><dd class="notes">@(Model.Description ?? "No details provided.")</dd></div>
+        </dl>
+    </section>
+    <section class="panel">
+        @* Only show the customer-facing schedule, estimate and progress here. *@
+        @if (Model.Job != null)
+        {
+            <h2>Job information</h2>
+            <dl class="access-list">
+                <div><dt>Scheduled</dt><dd>@Model.Job.ScheduledDate.ToString("MMM d, yyyy")</dd></div>
+                <div><dt>Estimate</dt><dd>$@Model.Job.EstimatedCost.ToString("N2")</dd></div>
+                <div><dt>Progress</dt><dd>@Model.Job.Status</dd></div>
+            </dl>
+            @if (User.IsInRole("Administrator"))
+            {
+                <a class="button" asp-controller="Jobs" asp-action="Details" asp-route-id="@Model.Job.Id">View job</a>
+            }
+        }
+        else
+        {
+            <h2>Request options</h2>
+            @if (Model.Status == "New")
+            {
+                <div class="actions">
+                    <a class="button" asp-action="Edit" asp-route-id="@Model.Id">Edit request</a>
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <a class="button dark" asp-controller="Jobs" asp-action="Create" asp-route-id="@Model.Id">Schedule a job</a>
+                    }
+                </div>
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                    <p class="small">Cancelling keeps this request in your history.</p>
+                    <button class="link-button" type="submit">Cancel request</button>
+                </form>
+            }
+            else
+            {
+                <p>This request was cancelled. No job has been scheduled.</p>
+            }
+            @if (User.IsInRole("Administrator") && (Model.Status == "New" || Model.Status == "Cancelled"))
+            {
+                <p class="remove"><a asp-action="Delete" asp-route-id="@Model.Id">Delete request</a></p>
+            }
+        }
+    </section>
+</div>
+<p class="actions"><a asp-action="Index">Back to requests</a></p>
