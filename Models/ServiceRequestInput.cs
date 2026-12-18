@@ -1,7 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 namespace PavingServiceManagement.Models;
 
-// Part II input model. Database persistence is a later milestone.
+// These are the only fields a visitor can submit. MVC runs these validation
+// rules before the controller saves anything, even if browser checks are bypassed.
 public class ServiceRequestInput
 {
     [Required, StringLength(100), Display(Name = "Full name")]
